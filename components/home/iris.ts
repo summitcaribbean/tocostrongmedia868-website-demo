@@ -50,15 +50,17 @@ export type Placement = { left: number; top: number; width: number; height: numb
 export function placeBlades(rest: Iris, blades: Blade[], width: number, height: number): Placement[] {
   const reach = (width + height) * 2;
   const closed = regions({ ...rest, r: 0 }, reach);
+  // Room for the pointer drift and for each photograph's own framing.
+  const spare = Math.max(18, width * 0.045);
   return regions(rest, reach).map((polygon, index) => {
     const bounds = visibleBounds(polygon, width, height);
     const swung = visibleBounds(closed[index], width, height);
     const { image, focus } = blades[index];
     if (!bounds || !swung || !image) return null;
     // Large enough to fill the blade both at rest and swung in to the centre.
-    const left = Math.min(bounds.left, swung.left) - 14, top = Math.min(bounds.top, swung.top) - 14;
-    const shut = { left, top, width: Math.max(bounds.left + bounds.width, swung.left + swung.width) + 14 - left,
-      height: Math.max(bounds.top + bounds.height, swung.top + swung.height) + 14 - top };
+    const left = Math.min(bounds.left, swung.left) - spare, top = Math.min(bounds.top, swung.top) - spare;
+    const shut = { left, top, width: Math.max(bounds.left + bounds.width, swung.left + swung.width) + spare - left,
+      height: Math.max(bounds.top + bounds.height, swung.top + swung.height) + spare - top };
     const scale = Math.max(shut.width / image.naturalWidth, shut.height / image.naturalHeight);
     const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
     const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -71,10 +73,10 @@ export function placeBlades(rest: Iris, blades: Blade[], width: number, height: 
 }
 
 export function drawIris(context: CanvasRenderingContext2D, now: Iris, rest: Iris, blades: Blade[], places: Placement[],
-  width: number, height: number, shift: Point) {
+  width: number, height: number, shift: Point, look: { stroke?: string; line?: number; flat?: boolean } = {}) {
   context.clearRect(0, 0, width, height);
   if (now.r > Math.hypot(width, height)) return;
-  const line = Math.max(3, Math.min(7, width / 260));
+  const line = look.line ?? Math.max(3, Math.min(7, width / 260));
   regions(now, (width + height) * 2).forEach((polygon, index) => {
     const [from, to, after, before] = polygon;
     context.save();
@@ -94,6 +96,7 @@ export function drawIris(context: CanvasRenderingContext2D, now: Iris, rest: Iri
     }
     context.restore();
 
+    if (!look.flat) {
     // The neighbouring blade sits on top, so it drops a soft shadow along the shared edge.
     context.save();
     context.beginPath();
@@ -110,12 +113,13 @@ export function drawIris(context: CanvasRenderingContext2D, now: Iris, rest: Iri
     context.fillStyle = shade;
     context.fillRect(0, 0, width, height);
     context.restore();
+    }
 
     context.beginPath();
     context.moveTo(from[0], from[1]);
     context.lineTo(to[0], to[1]);
     context.lineTo(after[0], after[1]);
-    context.strokeStyle = '#000';
+    context.strokeStyle = look.stroke ?? '#000';
     context.lineWidth = line;
     context.stroke();
   });

@@ -3,7 +3,6 @@
 import gsap from 'gsap';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Pause, Play, SkipForward } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { eventOf } from '@/content/events';
 import { albumOf, reelOf, type Still } from '@/content/media';
@@ -11,11 +10,13 @@ import { Board } from '../board';
 import { ButtonLink } from '../ui';
 import { BLADES, drawIris, placeBlades, type Blade, type Iris, type Placement } from './iris';
 
-const shots: { still: Still; event: ReturnType<typeof eventOf>; zoom: number }[] = [
-  { event: eventOf('carnival-sunday'), still: albumOf('carnival-sunday')!.photos[1], zoom: 1.2 },
-  { event: eventOf('pavement-lime'), still: reelOf('pavement-lime')!.poster, zoom: 1.12 },
-  { event: eventOf('beach-to-beach'), still: albumOf('beach-to-beach')!.photos[2], zoom: 1.5 },
-  { event: eventOf('san-fernando-city-week'), still: albumOf('san-fernando-city-week')!.photos[1], zoom: 1.6 },
+const shots: { still: Still; event: ReturnType<typeof eventOf>; zoom: number;
+  /** How the camera reframes for this event: shift in hole radii, size and turn of the blades. */
+  frame: [number, number, number, number] }[] = [
+  { event: eventOf('carnival-sunday'), still: albumOf('carnival-sunday')!.photos[1], zoom: 1.2, frame: [0, 0, 1, 0] },
+  { event: eventOf('pavement-lime'), still: reelOf('pavement-lime')!.poster, zoom: 1.36, frame: [-.08, .04, 1.06, .16] },
+  { event: eventOf('beach-to-beach'), still: albumOf('beach-to-beach')!.photos[2], zoom: 1.5, frame: [.1, -.02, .94, -.12] },
+  { event: eventOf('san-fernando-city-week'), still: albumOf('san-fernando-city-week')!.photos[1], zoom: 1.6, frame: [-.02, .05, 1.02, .24] },
 ];
 
 // Clockwise from the right: violet blades on the right of the opening, blue on the left, like the badge.
@@ -82,7 +83,8 @@ export function Hero() {
       rest = { x: parseFloat(style.left), y: parseFloat(style.top), r: parseFloat(style.width) / 2, rot: -.2 };
       stack.style.transformOrigin = rest.x + 'px ' + rest.y + 'px';
       places = placeBlades(rest, blades, width, height);
-      if (settled) Object.assign(state, rest, { zoom: 1 });
+      if (settled) { const [dx, dy, size, turn] = shots[current.current].frame;
+        Object.assign(state, { x: rest.x + dx * rest.r, y: rest.y + dy * rest.r, r: rest.r * size, rot: rest.rot + turn, zoom: 1 }); }
       else Object.assign(state, wide(1.05));
       render();
     }
@@ -99,6 +101,10 @@ export function Hero() {
       }, () => {});
     });
 
+    const framed = (index: number): Iris => {
+      const [dx, dy, size, turn] = shots[index].frame;
+      return { x: rest.x + dx * rest.r, y: rest.y + dy * rest.r, r: rest.r * size, rot: rest.rot + turn };
+    };
     const timeline = gsap.timeline({ onUpdate: draw });
     function settle(quick = false) {
       settled = true;
@@ -118,7 +124,7 @@ export function Hero() {
       timeline.to(state, { r: 0, rot: rest.rot + .42, duration: .5, ease: 'power3.in' })
         .add(swap)
         .set(state, { zoom: 1.16 }, '+=.09')
-        .to(state, { r: rest.r, rot: rest.rot, duration: .95, ease: 'expo.out' })
+        .to(state, { ...framed(next), duration: .95, ease: 'expo.out' })
         .to(state, { zoom: 1, duration: 1.3, ease: 'power3.out' }, '<').play();
     };
 
@@ -177,15 +183,15 @@ export function Hero() {
     <span className="hero-shade" aria-hidden="true" />
     <div className="hero-copy wrap">
       <Board name="hero" as="h1" id="home-title" focusable />
-      <p className="hero-lead"><strong>Toco Strong Media 868</strong> photographs and films Carnival, J’ouvert and live events across Trinidad &amp; Tobago.</p>
-      <div className="row"><ButtonLink href="/work">See the coverage</ButtonLink><ButtonLink tone="line" href="/inquire">Book coverage</ButtonLink></div>
+      <p className="hero-lead"><strong>Toco Strong Media 868</strong> covers Carnival, J’ouvert, fetes and live events across Trinidad &amp; Tobago, in photographs and video.</p>
+      <div className="row"><ButtonLink href="/work">See the coverage</ButtonLink><ButtonLink tone="line" href="/inquire">Book coverage</ButtonLink>
+        <a href="#services" className="text-link">What we do</a></div>
     </div>
     <div className="hero-now">
-      <Link href={event.href}><span className="face">{event.title}</span><small>{[event.category, event.location].filter(Boolean).join(', ')}</small></Link>
+      <Link href={event.href}><span className="face">{event.title}</span><small>{[event.category, event.place].filter(Boolean).join(', ')}</small></Link>
       <div>
-        <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause the changing photographs' : 'Play the changing photographs'}>
-          {playing ? <Pause size={18} /> : <Play size={18} />}</button>
-        <button type="button" onClick={() => shutter.current?.((current.current + 1) % shots.length)} aria-label="Next photograph"><SkipForward size={18} /></button>
+        <button type="button" onClick={() => shutter.current?.((current.current + 1) % shots.length)}>Next frame</button>
+        <button type="button" aria-pressed={!playing} onClick={() => setPlaying(!playing)}>Hold</button>
       </div>
     </div>
   </section>;

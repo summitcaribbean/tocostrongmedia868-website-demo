@@ -3,7 +3,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import './home.css';
 import './pages.css';
-import { Footer, Header } from '@/components/chrome';
+import { Header } from '@/components/chrome';
+import { Finale } from '@/components/finale';
 import { RouteIris } from '@/components/route-iris';
 
 const board = localFont({
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <a className="skip-link" href="#main">Skip to content</a>
     <Header />
     <main id="main" tabIndex={-1}>{children}</main>
-    <Footer />
+    <Finale />
     <RouteIris />
   </body></html>;
 }

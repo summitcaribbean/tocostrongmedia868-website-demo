@@ -17,16 +17,16 @@ const jab = albumOf('wicked-jab')!.photos, beach = albumOf('beach-to-beach')!.ph
 
 const scenes: Scene[] = [
   { id: 'jouvert', label: 'J’ouvert', board: 'jouvert', field: '#120b07', ink: 'light', door: [.155, .27, .115, .47],
-    copy: 'It starts in the dark, with mud. Shades on, music up, and a camera close enough to catch the drips.',
+    copy: 'Before sunrise the mud comes out. Shades on, music up, and a lens close enough to catch the drips.',
     href: '/albums/wicked-jab', action: 'Open Wicked Jab', stills: [jab[0], jab[2]] },
   { id: 'road', label: 'The road', board: 'road', field: eventOf('beach-to-beach').field, ink: 'light', door: [.845, .235, .885, .47],
-    copy: 'Then the sun comes up and the mas takes over. Monday wear, feathers and fans from Store Bay to Pigeon Point.',
+    copy: 'Daylight belongs to the mas. Beads, feathers and Monday wear, all the way from Store Bay to Pigeon Point.',
     href: '/albums/beach-to-beach', action: 'Open Beach to Beach', stills: [beach[0], sunday[0], beach[3]] },
   { id: 'lime', label: 'The lime', board: 'lime', field: eventOf('pavement-lime').field, ink: 'dark', door: [.14, .255, .105, .47],
-    copy: 'Somebody parks a sound system by Pelican Plaza and the pavement fills up. Pavement Lime, Crown Point.',
+    copy: 'By evening the crowd is the show. Next 99.1 FM turned a Crown Point pavement into a fete.',
     href: '/videos/pavement-lime', action: 'See Pavement Lime', stills: [reelOf('pavement-lime')!.poster] },
   { id: 'boat', label: 'The boat', board: 'boat', field: eventOf('glow-edition').field, ink: 'light', door: [0, 0, 0, 0],
-    copy: 'Last stop, the water. Promo reels for the cruises sailing on Harbour Master in January and February.',
+    copy: 'After dark the party moves to the water. Two Harbour Master cruises, promoted on the feed for early 2027.',
     href: '/videos/trini-soca-cruise', action: 'See the cruise reels', stills: [reelOf('trini-soca-cruise')!.poster, reelOf('glow-edition')!.poster] },
 ];
 

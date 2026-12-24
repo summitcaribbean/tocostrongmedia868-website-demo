@@ -16,7 +16,7 @@ export function Intro() {
     const page = document.documentElement;
     if (page.dataset.intro !== 'play') return;
     const layer = root.current!;
-    const behind = [document.querySelector('.site-header'), document.getElementById('home-content'), document.querySelector('.site-footer')];
+    const behind = [document.querySelector('.site-header'), document.getElementById('home-content'), document.querySelector('.finale')];
     behind.forEach((element) => element?.setAttribute('inert', ''));
     layer.focus({ preventScroll: true });
     let lens: { state: Record<string, number>; render(): void; resize(): void; dispose(): void } | null = null;
@@ -79,6 +79,7 @@ export function Intro() {
         .add(settle, 3.85)
         .add(finish, 4.2)
         .eventCallback('onUpdate', draw)
+        .timeScale(1.2)
         .play();
     })();
 

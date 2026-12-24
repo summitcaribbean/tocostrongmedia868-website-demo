@@ -21,6 +21,16 @@ export function RouteIris() {
       if (!link || link.target || link.origin !== location.origin || link.pathname === location.pathname || link.hash) return;
       if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       event.preventDefault();
+      const shutter = link.closest<HTMLElement>('[data-shutter]');
+      if (shutter && link.querySelector('[data-frame]')) {
+        // The viewfinder blinks once, like a shutter, before the picture opens.
+        shutter.classList.add('is-firing');
+        window.setTimeout(() => { open(link); shutter.classList.remove('is-firing'); }, 190);
+        return;
+      }
+      open(link);
+    }
+    function open(link: HTMLAnchorElement) {
       const frame = link.querySelector<HTMLElement>('[data-frame]');
       const name = frame?.dataset.frame;
       if (frame) frame.style.viewTransitionName = 'event-frame';

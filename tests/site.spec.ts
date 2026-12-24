@@ -40,7 +40,7 @@ test('the opening plays once, can be skipped, and stays away with reduced motion
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL('/about');
-  await page.getByRole('link', { name: 'Toco Strong Media 868, home' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Toco Strong Media 868, home' }).click();
   await expect(page.locator('.hero.is-ready')).toBeVisible();
   await expect(opening).not.toBeVisible();
   await page.reload();
@@ -61,13 +61,41 @@ test('the opening plays once, can be skipped, and stays away with reduced motion
   await calm.close();
 });
 
-test('the hero shutter changes the photograph and can be paused', async ({ page }) => {
+test('the hero shutter changes the photograph, can be held and reaches the services', async ({ page }) => {
   await home(page);
-  await page.getByRole('button', { name: 'Pause the changing photographs' }).click();
+  const hero = page.locator('.hero');
+  await hero.getByRole('button', { name: 'Hold' }).click();
+  await expect(hero.getByRole('button', { name: 'Hold' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.hero-now a')).toHaveAttribute('href', '/albums/carnival-sunday');
-  await page.getByRole('button', { name: 'Next photograph' }).click();
+  await hero.getByRole('button', { name: 'Next frame' }).click();
   await expect(page.locator('.hero-now a')).toHaveAttribute('href', '/videos/pavement-lime');
-  await expect(page.getByRole('button', { name: 'Play the changing photographs' })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'See the coverage' })).toHaveAttribute('href', '/work');
+  await expect(hero.getByRole('link', { name: 'Book coverage' })).toHaveAttribute('href', '/inquire');
+  await hero.getByRole('link', { name: 'What we do' }).click();
+  await expect(page.locator('#services')).toBeInViewport();
+  await page.locator('#services').getByRole('link', { name: /Videography/i }).click();
+  await expect(page).toHaveURL('/services#videography');
+});
+
+test('the viewfinder focuses events by mouse and keyboard and opens the chosen one', async ({ page }) => {
+  await home(page);
+  const finder = page.getByRole('region', { name: 'Find your event' });
+  await finder.scrollIntoViewIfNeeded();
+  const links = finder.locator('a.finder-item');
+  await expect(links).toHaveCount(events.length);
+  const box = (await finder.boundingBox())!;
+  await page.mouse.move(box.x + box.width * .97, box.y + box.height * .5, { steps: 8 });
+  await expect(finder.getByRole('heading', { level: 3 })).toHaveText(events.at(-1)!.title);
+  await page.mouse.move(0, 0);
+  await finder.getByRole('link', { name: 'Open Wicked Jab' }).focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(finder.getByRole('heading', { level: 3 })).toHaveText('Wicked Jab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/albums/wicked-jab');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/');
 });
 
 test('the scroll story follows scrolling, direct jumps, resizing and a return visit', async ({ page }) => {
@@ -89,21 +117,25 @@ test('the scroll story follows scrolling, direct jumps, resizing and a return vi
   await expect.poll(() => active.evaluate((scene) => Math.round(scene.getBoundingClientRect().width))).toBe(1024);
   await active.getByRole('link', { name: 'See Pavement Lime' }).click();
   await expect(page).toHaveURL('/videos/pavement-lime');
-  await page.getByRole('link', { name: 'Toco Strong Media 868, home' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Toco Strong Media 868, home' }).click();
   await expect(page).toHaveURL('/');
   await toStory(page, 1);
   await expect(now).toHaveText('The boat');
 });
 
-test('a pulled frame becomes its event gallery and goes back', async ({ page }) => {
+test('a picked frame joins its event, steps to others and goes back', async ({ page }) => {
   await home(page);
-  const sheet = page.getByRole('region', { name: 'Pull a frame' });
-  await expect(sheet.getByRole('button', { name: /^Pull frame/ })).toHaveCount(13);
-  await sheet.getByRole('button', { name: /^Pull frame 9, Wicked Jab/ }).click();
+  const sheet = page.getByRole('region', { name: 'Make your pick' });
+  await expect(sheet.getByRole('button', { name: /^Pick frame/ })).toHaveCount(13);
+  await sheet.getByRole('button', { name: /^Pick frame 9, Wicked Jab/ }).click();
   await expect(sheet.getByRole('heading', { name: 'Wicked Jab' })).toBeFocused();
   await expect(sheet.getByRole('link', { name: 'Open the gallery' })).toHaveAttribute('href', '/albums/wicked-jab');
+  await sheet.getByRole('button', { name: /^Show 13,/ }).click();
+  await expect(sheet.getByRole('heading', { name: 'San Fernando City Week' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Next frame' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Beach to Beach' })).toBeVisible();
   await sheet.getByRole('button', { name: 'Contact sheet' }).click();
-  await expect(sheet.getByRole('button', { name: /^Pull frame 9,/ })).toBeFocused();
+  await expect(sheet.getByRole('button', { name: /^Pick frame 1,/ })).toBeFocused();
 });
 
 test('coverage can be searched and filtered with accurate counts', async ({ page }) => {
@@ -126,7 +158,16 @@ test('coverage can be searched and filtered with accurate counts', async ({ page
   await expect(count).toHaveText('2 events');
   await page.getByRole('searchbox', { name: 'Search events' }).fill('wicked');
   await expect(count).toHaveText('1 event');
-  await cards.getByRole('link').click();
+  await expect(page).toHaveURL(/\/work\?q=wicked&kind=/);
+  await page.reload();
+  await expect(count).toHaveText('1 event');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page.locator('.event-index a')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.locator('.event-index a')).toHaveCount(events.length);
+  await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Search events' }).fill('wicked');
+  await cards.getByRole('link', { name: /^Wicked Jab/ }).click();
   await expect(page).toHaveURL('/albums/wicked-jab');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Wicked\s+Jab/);
   await page.goto('/albums');
@@ -158,22 +199,42 @@ test('the photo viewer works by keyboard and goes fullscreen', async ({ page }) 
   await expect(page.getByRole('button', { name: /^Enlarge photo 5:/ })).toBeFocused();
 });
 
-test('the reel wall opens reels, keeps the address in step and labels the montage as stills', async ({ page }) => {
+test('the reel ring turns by button, key, cover and address, and never poses as a player', async ({ page }) => {
   await page.goto('/videos');
-  const wall = page.getByRole('list', { name: 'Reels' });
-  await wall.getByRole('button', { name: 'Glow Edition' }).click();
-  await expect(page).toHaveURL('/videos/glow-edition');
-  await expect(wall.getByRole('heading', { name: 'Glow Edition' })).toBeVisible();
-  await expect(wall.locator('.is-open').getByRole('link', { name: /Watch on Instagram/ })).toHaveAttribute('href', /tocostrongmedia868\/reel/);
-  await page.getByRole('button', { name: 'Next reel' }).click();
-  await expect(page).toHaveURL('/videos/' + reelEvents[0].slug);
-  const montage = page.getByRole('region', { name: 'Photo montage' });
-  await montage.scrollIntoViewIfNeeded();
-  await expect(montage.getByText(/stills cut together, without sound/)).toBeVisible();
-  await expect(montage.locator('video, audio')).toHaveCount(0);
-  await montage.locator('.montage-screen').scrollIntoViewIfNeeded();
-  await montage.getByRole('button', { name: 'Pause montage' }).click();
-  await expect(montage.getByRole('button', { name: 'Play montage' })).toBeVisible();
+  const ring = page.locator('.ring');
+  await expect(ring.getByRole('heading', { name: /Pavement\s+Lime/ })).toBeVisible();
+  await ring.getByRole('button', { name: 'Next reel' }).click();
+  await expect(page).toHaveURL('/videos/' + reelEvents[1].slug);
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL('/videos/' + reelEvents[2].slug);
+  await ring.getByRole('button', { name: 'Previous reel' }).click();
+  await ring.getByRole('button', { name: 'Previous reel' }).click();
+  await ring.getByRole('button', { name: 'Previous reel' }).click();
+  await expect(page).toHaveURL('/videos/' + reelEvents.at(-1)!.slug);
+  await expect(ring.getByRole('link', { name: /Watch on Instagram/ })).toHaveAttribute('href', reelEvents.at(-1)!.reel!.poster.source);
+  await page.getByRole('region', { name: 'All reels' }).getByRole('link', { name: /Wicked Jab/ }).click();
+  await expect(page).toHaveURL('/videos/wicked-jab');
+  await expect(page.locator('.ring').getByRole('heading', { name: /Wicked\s+Jab/ })).toBeVisible();
+  for (const path of ['/', '/videos', '/albums/wicked-jab']) {
+    await page.goto(path);
+    await expect(page.locator('video, audio, iframe')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(play|mute|unmute)/i })).toHaveCount(0);
+  }
+});
+
+test('the service demonstrations respond', async ({ page }) => {
+  await page.goto('/services');
+  const prints = page.getByRole('group', { name: 'Choose a photograph' }).getByRole('button');
+  await prints.nth(2).click();
+  await expect(prints.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /3\. Go close/ }).click();
+  await expect(page.getByRole('button', { name: /3\. Go close/ })).toHaveAttribute('aria-pressed', 'true');
+  const split = page.getByRole('slider', { name: /gallery and the reel cut/ });
+  await split.focus();
+  await page.keyboard.press('Home');
+  await expect(split).toHaveAttribute('aria-valuetext', 'Mostly the reel cut');
+  await page.getByRole('button', { name: 'Banner' }).click();
+  await expect.poll(async () => { const box = (await page.locator('.format-crop').boundingBox())!; return Math.round(box.width / box.height * 100); }).toBe(178);
 });
 
 test('a chosen service carries into the booking, which validates, reviews, edits and prepares a draft', async ({ page, context }) => {
@@ -181,8 +242,7 @@ test('a chosen service carries into the booking, which validates, reviews, edits
   const sent: string[] = [];
   page.on('request', (request) => { if (request.method() !== 'GET') sent.push(request.url()); });
   await page.goto('/services');
-  await page.getByRole('button', { name: 'Videography', exact: true }).click();
-  await page.getByRole('link', { name: 'Request a quote' }).click();
+  await page.getByRole('link', { name: 'Request videography' }).click();
   await expect(page).toHaveURL('/inquire?service=videography');
   await expect(page.getByRole('radio', { name: 'Videography' })).toBeChecked();
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -198,7 +258,7 @@ test('a chosen service carries into the booking, which validates, reviews, edits
   await page.getByLabel('Location').fill('Tobago');
   await page.getByLabel('What should the camera catch?').fill('Arrivals and the headline performance.');
   await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByText('6 February 2027')).toBeVisible();
+  await expect(page.getByRole('form').getByText('6 February 2027')).toBeVisible();
   await page.getByRole('button', { name: 'Edit event' }).click();
   await expect(page.getByLabel('Event name')).toHaveValue('Pigeon Point launch');
   await page.getByLabel('Location').fill('Pigeon Point, Tobago');
@@ -211,13 +271,38 @@ test('a chosen service carries into the booking, which validates, reviews, edits
   await page.getByRole('button', { name: 'Prepare the draft' }).click();
   await expect(page.getByRole('heading', { name: 'Your draft is prepared' })).toBeFocused();
   await expect(page.getByText(/Nothing has been sent/)).toBeVisible();
+  const draft = page.getByLabel('Enquiry draft');
+  await draft.fill((await draft.inputValue()) + '\nParking on site.');
+  await expect(page.getByRole('link', { name: /Open Instagram/ })).toHaveAttribute('href', /instagram\.com\/tocostrongmedia868/);
   await page.getByRole('button', { name: 'Copy the draft' }).click();
   await expect(page.getByRole('status')).toContainText('Draft copied');
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  for (const text of ['Service: Videography', 'Pigeon Point launch', 'Pigeon Point, Tobago', 'contact@example.com']) expect(copied).toContain(text);
+  for (const text of ['Service: Videography', 'Pigeon Point launch', 'Pigeon Point, Tobago', 'contact@example.com', 'Parking on site.']) expect(copied).toContain(text);
   expect(sent).toEqual([]);
   await page.goto('/inquire?project=collaboration');
   await expect(page.getByRole('radio', { name: 'Brand or promoter collaboration' })).toBeChecked();
+  await page.goto('/inquire?service=both');
+  await expect(page.getByRole('radio', { name: 'Combined coverage' })).toBeChecked();
+});
+
+test('every page closes with the small Summit credit and working links', async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path);
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByText('Unofficial demonstration.')).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'Website concept by Summit Marketing Group' })).toHaveAttribute('href', /^https:\/\//);
+    await expect(footer.getByRole('link', { name: 'Coverage', exact: true })).toHaveAttribute('href', '/work');
+    await expect(footer.getByRole('link', { name: /Facebook/ })).toHaveAttribute('href', /facebook\.com/);
+  }
+});
+
+test('every photograph on every page loads', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const path of [...pages, ...albumEvents.map(({ href }) => href)]) {
+    await page.goto(path);
+    await page.evaluate(async () => { for (let at = 0; at < document.body.scrollHeight; at += innerHeight * .7) { scrollTo({ top: at, behavior: 'instant' }); await new Promise((done) => setTimeout(done, 60)); } });
+    await expect.poll(() => page.evaluate(() => [...document.images].filter((image) => image.loading !== 'lazy' || image.complete).filter((image) => !image.complete || !image.naturalWidth).map((image) => image.currentSrc || image.src)), { message: path, timeout: 15_000 }).toEqual([]);
+  }
 });
 
 test('no page overflows from 360 to 1920 pixels', async ({ page }) => {
@@ -247,6 +332,9 @@ test('phones get the menu, the booking button and swipes in the viewer', async (
   await expect(menu.getByRole('link', { name: 'Coverage' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).not.toBeVisible();
+  await expect(page.locator('.finder-now h3')).not.toHaveText('Glow Edition');
+  await page.locator('.finder-wall').first().evaluate((wall) => { wall.scrollLeft = wall.scrollWidth; });
+  await expect(page.locator('.finder-now h3')).toHaveText(events.at(-1)!.title);
   await page.getByRole('button', { name: 'Menu' }).click();
   await menu.getByRole('link', { name: 'Coverage' }).click();
   await expect(page).toHaveURL('/work');
@@ -268,7 +356,7 @@ test('with reduced motion the story is a plain stack and every scene is reachabl
   const page = await calm.newPage();
   await page.goto('/');
   for (const name of ['Open Wicked Jab', 'Open Beach to Beach', 'See Pavement Lime', 'See the cruise reels']) {
-    const link = page.getByRole('link', { name });
+    const link = page.locator('.journey').getByRole('link', { name });
     await link.scrollIntoViewIfNeeded();
     await expect(link).toBeInViewport();
     await link.focus();

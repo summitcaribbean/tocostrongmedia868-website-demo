@@ -1,46 +1,49 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { albumOf, instagram, reelOf } from '@/content/media';
+import type { ReactNode } from 'react';
+import { albumOf, instagram, reelOf, type Still } from '@/content/media';
 import { Board } from '@/components/board';
 import { Picture } from '@/components/picture';
-import { Closer, External } from '@/components/ui';
+import { ButtonLink, External } from '@/components/ui';
 
-export const metadata: Metadata = { title: 'About', description: 'Toco Strong Media 868 is a photography and videography business covering culture and entertainment across Trinidad and Tobago.' };
+export const metadata: Metadata = { title: 'About', description: 'Toco Strong Media 868 covers Carnival, J’ouvert, fetes and live events across Trinidad and Tobago, from inside the crowd.' };
+
+const jab = albumOf('wicked-jab')!.photos, beach = albumOf('beach-to-beach')!.photos, sunday = albumOf('carnival-sunday')!.photos;
+const lime = reelOf('pavement-lime')!.poster, cruise = reelOf('trini-soca-cruise')!.poster, glow = reelOf('glow-edition')!.poster;
+
+function Inline({ still }: { still: Still }): ReactNode { return <span className="inline-picture"><Picture still={still} sizes="240px" decorative /></span>; }
 
 export default function About() {
-  const jab = albumOf('wicked-jab')!.photos, beach = albumOf('beach-to-beach')!.photos, city = albumOf('san-fernando-city-week')!.photos;
   return <>
     <header className="about-head">
-      <div className="about-strip" aria-hidden="true">
-        {[jab[1], beach[2], reelOf('trini-soca-cruise')!.poster, city[0]].map((still) => <div key={still.src}><Picture still={still} sizes="(max-width: 899px) 50vw, 26vw" decorative eager /></div>)}
-      </div>
-      <div className="wrap"><Board name="middle" as="h1" /></div>
+      <div className="about-photo"><Picture still={lime} sizes="100vw" preload /></div>
+      <div className="wrap"><Board name="about" as="h1" /></div>
     </header>
-    <section className="about-who wrap" aria-label="Who we are">
-      <p className="about-statement">Toco Strong Media 868 is a photography and videography business working across Trinidad &amp; Tobago. It goes where the culture is loudest: on the road, in the mud, at the lime and out on the boat.</p>
-      <div><Image src="/media/branding/badge.webp" width={150} height={150} alt="Toco Strong Media badge, a blue and violet camera aperture" />
-        <p>868 is the dialling code for Trinidad &amp; Tobago, and the whole of it is the beat.</p></div>
+    <section className="about-manifesto wrap" aria-label="How we see it">
+      <p>You can watch Carnival from the stands. <Inline still={beach[0]} /> Toco Strong Media 868 covers it from the road, where the <Inline still={jab[0]} /> mud lands, the <Inline still={sunday[1]} /> beads catch the light and somebody is always <Inline still={cruise} /> laughing.</p>
     </section>
-    <section className="about-approach" aria-labelledby="approach-title">
-      <div className="approach-picture"><Picture still={albumOf('carnival-sunday')!.photos[1]} sizes="(max-width: 899px) 100vw, 46vw" /></div>
-      <div className="approach-copy"><h2 id="approach-title" className="face">Close enough to count the beads</h2>
-        <p>Carnival is easy to photograph from far away. It’s all colour. Up close it turns into people: a masquerader smiling beside a brick wall, mud drying on somebody’s shoulder, one man in a bowler hat with his arms out and the whole crowd behind him.</p>
-        <p>That’s the distance these pictures are taken from. You see who was there as well as what was on.</p></div>
+    <section className="about-pairs" aria-label="What we look for">
+      <article><div><Picture still={sunday[1]} sizes="(max-width: 899px) 100vw, 50vw" /></div>
+        <h2 className="face">The person inside the costume</h2><p>Mas is made by hand and worn by people. The camera stays close enough to show both: the beadwork, and the face under it.</p></article>
+      <article><div><Picture still={jab[2]} sizes="(max-width: 899px) 100vw, 40vw" /></div>
+        <h2 className="face">The second after the pose</h2><p>People hold a smile for the lens, then they relax. That second frame is often the true one, so the camera stays up.</p></article>
     </section>
-    <section className="about-scene wrap" aria-labelledby="scene-title">
-      <h2 id="scene-title" className="face">Part of the scene</h2>
-      <div><h3>Carnival and J’ouvert</h3><p>Tobago’s Carnival Sunday and the Monday road from Store Bay to Pigeon Point. Wicked Jab. City Week in San Fernando.</p><Link className="text-link" href="/work">Browse the coverage</Link></div>
-      <div><h3>Fetes, limes and cruises</h3><p>Next 99.1 FM’s Pavement Lime in Crown Point, and promo reels for the cruises that sail on Harbour Master.</p><Link className="text-link" href="/videos">Go to the reels</Link></div>
-      <div><h3>Credit where it’s due</h3><p>The scene shares its pictures. Some of this work was published by TriniTube 868 or by the events themselves, and every photograph names the account that posted it.</p><External href={instagram}>Follow the feed</External></div>
+    <section className="about-beat" aria-labelledby="beat-title"><div className="wrap">
+      <h2 id="beat-title" className="face">Where you’ll find the camera</h2>
+      <ul>{([
+        ['On the road', 'Carnival Sunday and Monday wear in Tobago.', beach[3], '/albums/beach-to-beach'],
+        ['In the mud', 'J’ouvert with Wicked Jab and San Fernando City Week.', jab[1], '/albums/wicked-jab'],
+        ['At the lime', 'Next 99.1 FM’s Pavement Lime at Crown Point.', lime, '/videos/pavement-lime'],
+        ['On the water', 'Promotion for cruises leaving on Harbour Master.', glow, '/videos/glow-edition'],
+      ] as [string, string, Still, string][]).map(([title, text, still, href]) => <li key={title}><Link href={href}><span className="beat-picture"><Picture still={still} sizes="(max-width: 899px) 40vw, 24vw" decorative /></span>
+        <strong className="face">{title}</strong><span>{text}</span></Link></li>)}</ul></div></section>
+    <section className="about-value wrap" aria-labelledby="value-title">
+      <Image src="/media/branding/badge.webp" width={210} height={210} alt="Toco Strong Media badge, a blue and violet camera aperture" />
+      <div><h2 id="value-title" className="face">What it means for your event</h2>
+        <p>People look for themselves the morning after. When the pictures are good they share them, tag their friends and put your event’s name in front of everyone who stayed home. That is the job: coverage that keeps working after the sound system packs up.</p>
+        <p>The scene shares its work, so credit matters here. Some pictures on this site were published by TriniTube 868 or by the events themselves, and every one names the account that posted it.</p>
+        <div className="row"><ButtonLink href="/services">See the services</ButtonLink><External href={instagram}>Follow on Instagram</External></div></div>
     </section>
-    <section className="about-work" aria-labelledby="work-title"><div className="wrap">
-      <h2 id="work-title" className="face">Three ways in</h2>
-      <ul>
-        <li><Link href="/inquire?service=photography"><b className="face">Have an event covered</b><span>Bands, fetes, stage shows, launches and private celebrations.</span></Link></li>
-        <li><Link href="/inquire?service=videography"><b className="face">Promote the next one</b><span>Short reels that give people a reason to buy the ticket.</span></Link></li>
-        <li><Link href="/inquire?project=collaboration"><b className="face">Collaborate</b><span>Brands, venues, artists and other media houses.</span></Link></li>
-      </ul></div></section>
-    <Closer />
   </>;
 }

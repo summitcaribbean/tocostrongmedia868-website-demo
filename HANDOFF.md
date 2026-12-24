@@ -1,6 +1,6 @@
 # Toco Strong Media 868 handoff
 
-A private, unofficial website concept by Summit Marketing Group. Work is on `redesign/cinematic-overhaul`.
+A private, unofficial website concept by Summit Marketing Group. The current refinement is on `redesign/final-cut`; merging it to `main` publishes it.
 
 ## Run
 

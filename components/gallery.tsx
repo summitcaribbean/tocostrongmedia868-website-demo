@@ -61,6 +61,7 @@ export function PhotoGallery({ photos, title }: { photos: readonly Still[]; titl
     <div ref={thumbs} className={'prints prints-' + photos.length}>{photos.map((photo, at) => <figure key={photo.src}>
       <button type="button" aria-label={'Enlarge photo ' + (at + 1) + ': ' + photo.alt} onClick={() => open(at)}>
         <Picture still={photo} sizes="(max-width: 899px) 94vw, 56vw" decorative eager /></button>
+      <figcaption>{photo.alt}</figcaption>
     </figure>)}</div>
     <dialog ref={dialog} className="viewer" aria-label="Photo viewer" onCancel={(event) => { event.preventDefault(); close(); }}
       onClose={() => thumb(index)?.focus()} onKeyDown={(event) => {
@@ -84,6 +85,8 @@ export function PhotoGallery({ photos, title }: { photos: readonly Still[]; titl
         <div className="viewer-bar"><button type="button" aria-label="Previous photo" onClick={() => step(-1)}><ArrowLeft size={22} /></button>
           <p aria-live="polite"><b>{index + 1} / {photos.length}</b> <span>{active.alt}.</span> <External href={active.source}>{active.publisher}</External></p>
           <button type="button" aria-label="Next photo" onClick={() => step(1)}><ArrowRight size={22} /></button></div>
+        <div className="viewer-strip" role="group" aria-label="Choose a photo">{photos.map((photo, at) => <button type="button" key={photo.src} aria-label={'Photo ' + (at + 1)} aria-pressed={at === index} onClick={() => setIndex(at)}>
+          <Picture still={photo} sizes="64px" decorative /></button>)}</div>
       </div>
     </dialog>
   </>;

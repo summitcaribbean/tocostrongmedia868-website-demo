@@ -54,20 +54,6 @@
       "size": 36.812
     }
   ],
-  "frame": [
-    {
-      "text": "Pull a frame",
-      "width": 104,
-      "size": 13.047
-    }
-  ],
-  "reels": [
-    {
-      "text": "The reel wall",
-      "width": 124,
-      "size": 10.136
-    }
-  ],
   "find": [
     {
       "text": "Find your",
@@ -80,61 +66,11 @@
       "size": 25.745
     }
   ],
-  "camera": [
-    {
-      "text": "Put a camera",
-      "width": 92,
-      "size": 14.064
-    },
-    {
-      "text": "on it",
-      "width": 150,
-      "size": 22.988
-    }
-  ],
-  "middle": [
-    {
-      "text": "Right in the",
-      "width": 100,
-      "size": 14.679
-    },
-    {
-      "text": "middle of it",
-      "width": 76,
-      "size": 20.227
-    }
-  ],
-  "date": [
-    {
-      "text": "Got a date?",
-      "width": 110,
-      "size": 13.661
-    }
-  ],
   "missing": [
     {
       "text": "Out of frame",
       "width": 100,
       "size": 13.364
-    }
-  ],
-  "toco": [
-    {
-      "text": "Toco Strong",
-      "width": 126,
-      "size": 10.5
-    },
-    {
-      "text": "Media 868",
-      "width": 150,
-      "size": 11.892
-    }
-  ],
-  "toco-line": [
-    {
-      "text": "Toco Strong Media 868",
-      "width": 120,
-      "size": 6.22
     }
   ],
   "carnival-sunday": [
@@ -231,6 +167,84 @@
       "text": "Cruise",
       "width": 122,
       "size": 21.356
+    }
+  ],
+  "photography": [
+    {
+      "text": "Photography",
+      "width": 100,
+      "size": 12.8
+    }
+  ],
+  "videography": [
+    {
+      "text": "Videography",
+      "width": 100,
+      "size": 13.49
+    }
+  ],
+  "combined": [
+    {
+      "text": "Full coverage",
+      "width": 86,
+      "size": 14.593
+    }
+  ],
+  "promotion": [
+    {
+      "text": "Promotion",
+      "width": 118,
+      "size": 13.323
+    }
+  ],
+  "pick": [
+    {
+      "text": "Make your pick",
+      "width": 96,
+      "size": 11.847
+    }
+  ],
+  "reels": [
+    {
+      "text": "The reels",
+      "width": 128,
+      "size": 14.089
+    }
+  ],
+  "finale": [
+    {
+      "text": "Let’s capture",
+      "width": 92,
+      "size": 14.075
+    },
+    {
+      "text": "the culture.",
+      "width": 108,
+      "size": 13.001
+    }
+  ],
+  "services": [
+    {
+      "text": "What do you",
+      "width": 112,
+      "size": 12.252
+    },
+    {
+      "text": "need shot?",
+      "width": 96,
+      "size": 16.14
+    }
+  ],
+  "about": [
+    {
+      "text": "Inside",
+      "width": 150,
+      "size": 18.677
+    },
+    {
+      "text": "the crowd",
+      "width": 92,
+      "size": 17.823
     }
   ]
 }

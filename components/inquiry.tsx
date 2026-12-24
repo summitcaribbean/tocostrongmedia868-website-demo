@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowLeft, Copy } from 'lucide-react';
+import Image from 'next/image';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { instagram } from '@/content/media';
 import { services, type ServiceId } from '@/content/services';
@@ -22,6 +23,7 @@ export function Inquiry({ service, collaboration }: { service: ServiceId | ''; c
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [notice, setNotice] = useState('');
+  const [draft, setDraft] = useState('');
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const [values, setValues] = useState<Record<Key, string>>({ service, kind: collaboration ? kinds[2] : '', project: '', date: '', location: '', duration: '',
     details: '', budget: '', name: '', email: '', phone: '' });
@@ -43,7 +45,7 @@ export function Inquiry({ service, collaboration }: { service: ServiceId | ''; c
   const show = (key: Key) => key === 'service' ? services.find(({ id }) => id === values.service)?.title ?? '' :
     key === 'date' && values.date ? new Intl.DateTimeFormat('en-TT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(values.date)) : values[key].trim();
   const filled = (Object.keys(labels) as Key[]).filter((key) => show(key));
-  const draft = ['Hi Toco Strong Media, I’d like to ask about coverage.', '', ...filled.map((key) => labels[key] + ': ' + show(key))].join('\n');
+  const written = ['Hi Toco Strong Media, I’d like to ask about coverage.', '', ...filled.map((key) => labels[key] + ': ' + show(key))].join('\n');
 
   function check(index: number) {
     const found: Partial<Record<Key, string>> = {};
@@ -61,11 +63,12 @@ export function Inquiry({ service, collaboration }: { service: ServiceId | ''; c
     event.preventDefault();
     if (!check(step)) return;
     moved.current = true;
-    if (step < 2) setStep(step + 1); else setDone(true);
+    if (step < 2) setStep(step + 1);
+    else { setDraft(written); setDone(true); }
   }
   async function copy() {
     try { await navigator.clipboard.writeText(draft); setNotice('Draft copied. Paste it into a message to Toco Strong Media.'); }
-    catch { setNotice('Your browser blocked copying. Select the text below and copy it.'); }
+    catch { setNotice('Your browser blocked copying. Select the text in the box and copy it.'); }
   }
 
   const props = (key: Key) => ({ name: key, id: 'field-' + key, value: values[key], 'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? 'error-' + key : undefined,
@@ -73,14 +76,21 @@ export function Inquiry({ service, collaboration }: { service: ServiceId | ''; c
   const problem = (key: Key) => errors[key] && <span className="field-error" id={'error-' + key}>{errors[key]}</span>;
   const optional = <small>optional</small>;
 
-  return <div className="booking">
+  const rows: [string, Key[]][] = [['Coverage', ['service', 'kind']], ['Event', ['project', 'date', 'location', 'duration']], ['Brief', ['details', 'budget']], ['Contact', ['name', 'email', 'phone']]];
+
+  return <div className="booking-table">
+  <aside className="call-sheet" aria-label="Call sheet preview">
+    <header><Image src="/media/branding/badge.webp" width={58} height={58} alt="" /><p className="face">Call sheet</p><span>Draft</span></header>
+    {rows.map(([title, keys]) => <section key={title}><h3>{title}</h3><dl>{keys.map((key) => <div key={key}><dt>{labels[key]}</dt><dd className={show(key) ? 'is-in' : undefined} key={show(key) ? 'in' : 'out'}>{show(key) || '\u00a0'}</dd></div>)}</dl></section>)}
+  </aside>
+  <div className="booking">
     <ol className="booking-steps" aria-label="Progress">{steps.map((title, index) => <li key={title} data-state={done || index < step ? 'done' : index === step ? 'now' : 'next'}
       aria-current={!done && index === step ? 'step' : undefined}>
       <button type="button" disabled={!done && index >= step} onClick={() => go(index)}><span className="sr-only">Step {index + 1}: </span>{['Service', 'Event', 'Contact'][index]}</button></li>)}</ol>
     {done ? <section className="booking-panel" aria-labelledby="draft-title">
       <h2 ref={heading} tabIndex={-1} id="draft-title" className="face">Your draft is prepared</h2>
-      <p>Nothing has been sent and no date is held. This is a demonstration, so copy the draft and message it to the studio yourself.</p>
-      <pre className="booking-draft" tabIndex={0} aria-label="Enquiry draft">{draft}</pre>
+      <p>Nothing has been sent and no date is held. Change anything you like, copy it, then message it to Toco Strong Media on Instagram.</p>
+      <label className="booking-draft"><span className="sr-only">Enquiry draft</span><textarea value={draft} rows={Math.min(18, draft.split('\n').length + 1)} onChange={(event) => { setDraft(event.target.value); setNotice(''); }} /></label>
       <div className="row"><Button onClick={copy}><Copy size={18} /> Copy the draft</Button><External href={instagram} tone="line">Open Instagram</External>
         <button type="button" className="text-link" onClick={() => go(1)}><ArrowLeft size={17} /> Edit the details</button></div>
       <p role="status" className="booking-notice">{notice}</p>
@@ -117,5 +127,5 @@ export function Inquiry({ service, collaboration }: { service: ServiceId | ''; c
       <div className="row booking-actions"><Button type="submit">{step === 2 ? 'Prepare the draft' : 'Continue'}</Button>
         {step > 0 && <button type="button" className="text-link" onClick={() => go(step - 1)}><ArrowLeft size={17} /> Back</button>}</div>
     </form>}
-  </div>;
+  </div></div>;
 }

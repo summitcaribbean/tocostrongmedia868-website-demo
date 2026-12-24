@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { eventOf } from '@/content/events';
-import { facebook, instagram, summit } from '@/content/media';
-import { Board } from './board';
+import { facebook, instagram } from '@/content/media';
 import { Picture } from './picture';
 import { ButtonLink, External } from './ui';
 
@@ -42,13 +41,17 @@ export function Header() {
 
   useEffect(() => {
     if (!open) return;
-    const outside = [document.getElementById('main'), document.querySelector('.site-footer')];
+    const outside = [document.getElementById('main'), document.querySelector('.finale')];
     outside.forEach((element) => element?.setAttribute('inert', ''));
     document.documentElement.classList.add('menu-open');
-    // The panel has to be visible before it can take focus.
-    const timer = window.setTimeout(() => menu.current?.querySelector('a')?.focus({ preventScroll: true }), 60);
+    // The panel can only take focus once it is visible, which takes longer on a slow phone. Ask until it does.
+    const timer = window.setInterval(() => {
+      const first = menu.current?.querySelector('a');
+      first?.focus({ preventScroll: true });
+      if (!first || document.activeElement === first) window.clearInterval(timer);
+    }, 40);
     return () => {
-      window.clearTimeout(timer);
+      window.clearInterval(timer);
       outside.forEach((element) => element?.removeAttribute('inert'));
       document.documentElement.classList.remove('menu-open');
     };
@@ -74,24 +77,4 @@ export function Header() {
       <div className="wrap menu-foot"><External href={instagram}>Instagram</External><External href={facebook}>Facebook</External></div>
     </div>
   </header>;
-}
-
-export function Footer() {
-  return <footer className="site-footer">
-    <div className="wrap">
-      <div className="footer-grid">
-        <p className="footer-line">Photography and videography across Trinidad &amp; Tobago.</p>
-        <nav aria-label="Footer"><h2>Explore</h2>
-          <Link href="/work">All coverage</Link><Link href="/albums">Photo albums</Link><Link href="/videos">Reels</Link><Link href="/about">About</Link></nav>
-        <div><h2>Work with us</h2><Link href="/services">Services</Link><Link href="/inquire">Book coverage</Link>
-          <Link href="/inquire?project=collaboration">Brands and promoters</Link></div>
-        <div><h2>Find us</h2><External href={instagram}>Instagram</External><External href={facebook}>Facebook</External></div>
-      </div>
-      <Board name="toco" as="p" className="footer-name" />
-      <div className="footer-base">
-        <p>An unofficial website concept, made to show what’s possible.</p>
-        <a href={summit}>Website concept by Summit Marketing Group</a>
-      </div>
-    </div>
-  </footer>;
 }
