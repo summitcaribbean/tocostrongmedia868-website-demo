@@ -77,6 +77,26 @@ test('the hero shutter changes the photograph, can be held and reaches the servi
   await expect(page).toHaveURL('/services#videography');
 });
 
+test('nothing in the hero overlaps, on any screen height or photograph', async ({ page }) => {
+  test.setTimeout(120_000);
+  await home(page);
+  await page.locator('.hero').getByRole('button', { name: 'Hold' }).click();
+  for (const [width, height] of [[320, 568], [360, 640], [375, 553], [390, 664], [402, 660], [402, 760], [402, 790], [430, 739], [430, 932], [600, 900], [768, 1024], [844, 390], [900, 620], [1024, 600], [1180, 820], [1280, 620], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    for (let shot = 0; shot < 4; shot++) {
+      await page.locator('.hero').getByRole('button', { name: 'Next frame' }).click();
+      const clashes = await page.evaluate(() => {
+        const box = (query: string) => [...document.querySelectorAll<HTMLElement>(query)].filter((part) => part.offsetParent).map((part) => ({ part: part.textContent, at: part.getBoundingClientRect() }));
+        const words = box('.hero h1 .board-line, .hero-lead, .hero-copy .row > a'), now = box('.hero-now > a, .hero-now > div'), hero = document.querySelector('.hero')!.getBoundingClientRect();
+        const meet = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        return [...now.flatMap((one) => words.filter((other) => meet(one.at, other.at)).map((other) => one.part + ' / ' + other.part)),
+          ...(meet(now[0].at, now[1].at) ? ['caption / buttons'] : []), ...[...words, ...now].filter(({ at }) => at.bottom > hero.bottom + 1 || at.top < 60).map(({ part }) => part + ' outside')];
+      });
+      expect(clashes, width + 'x' + height).toEqual([]);
+    }
+  }
+});
+
 test('the viewfinder focuses events by mouse and keyboard and opens the chosen one', async ({ page }) => {
   await home(page);
   const finder = page.getByRole('region', { name: 'Find your event' });

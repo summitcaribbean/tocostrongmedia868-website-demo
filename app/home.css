@@ -40,10 +40,12 @@ html:not([data-intro=play]) :is(.hero-lead, .hero-copy .row, .hero-now) { animat
 html[data-intro=play] :is(.hero-copy, .hero-now) { visibility: hidden; }
 
 @media (max-width: 899px) {
-  .hero { --cx: 50%; --cy: calc(66px + var(--r) * .98); --r: min(43vw, 27svh); min-height: 600px; }
-  .hero-copy { bottom: 24px; gap: 16px; } .hero-copy .board { width: 100%; }
+  /* The words sit in normal flow at the foot of the hero and the opening takes the height that is left, so the two can never collide. */
+  .hero { --copy: 420px; --cx: 50%; --r: clamp(104px, (100svh - var(--copy) - 26px) / 2, 43vw); --cy: calc(66px + var(--r) * .98 + max(0px, (100svh - var(--copy) - 66px - var(--r) * 2) / 2));
+    height: auto; min-height: 100svh; max-height: none; display: flex; flex-direction: column; justify-content: flex-end; padding: calc(26px + var(--r) * 2) 0 24px; }
+  .hero-copy { position: relative; inset: auto; order: 2; gap: 16px; } .hero-copy .board { width: 100%; }
   .hero-copy .row { gap: 8px; } .hero-copy .cut { min-height: 50px; padding-inline: 14px 21px; font-size: 15px; }
-  .hero-now { right: 0; left: 0; bottom: auto; top: calc(66px + var(--r) * 2 - 26px); padding-inline: var(--pad); justify-content: space-between; align-items: center; }
+  .hero-now { position: relative; right: auto; bottom: auto; order: 1; margin-bottom: 14px; padding-inline: var(--pad); justify-content: space-between; align-items: flex-end; gap: 12px; }
   .hero-now a { text-align: left; background: #000; padding: 8px 12px; gap: 2px; } .hero-now .face { font-size: 15px; } .hero-now small { font-size: 13px; }
   .hero-now button { min-height: 46px; padding: 0 11px; font-size: 14px; }
 }
@@ -210,3 +212,8 @@ html[data-intro=play] :is(.hero-copy, .hero-now) { visibility: hidden; }
   .coming ul { grid-template-columns: 1fr; } .coming li { flex-wrap: wrap; gap: 4px 16px; } .coming time { width: 104px; font-size: 23px; } .coming li > a { margin-left: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .ring-card.is-cut img { animation: none; } }
+/* Short phone screens, browser bars included. Booking stays in the header; the hero keeps one row of actions. */
+@media (max-width: 899px) and (max-height: 780px) { .hero { --copy: 362px; } .hero-copy { gap: 13px; } .hero-copy .row .cut:nth-child(2) { display: none; } .hero-copy .row { gap: 22px; } }
+/* Narrow desktop windows: the caption stacks above its buttons so it stays clear of the actions. */
+@media (min-width: 900px) and (max-width: 1239px) { .hero-now { flex-direction: column; gap: 10px; } }
+@media (min-width: 600px) and (max-width: 899px) { .hero { --copy: 500px; } }
