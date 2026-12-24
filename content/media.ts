@@ -59,7 +59,7 @@ export const albums: readonly Album[] = [
     slug: 'carnival-sunday', title: 'Carnival Sunday', category: 'Carnival', location: 'Tobago', year: 2026,
     description: 'Colour, intricate beadwork and a portrait from Carnival Sunday in Tobago. The original post tags Fog Angels Carnival.',
     photos: [
-      photo('sunday-01', 'A masquerader in a blue beaded headpiece and a turquoise and purple costume', 'DhObJ34oNCw', 1080, '50% 24%'),
+      photo('sunday-01', 'A masquerader in a blue beaded headpiece and a turquoise and purple costume', 'DhObJ34oNCw', 1080, '50% 13%'),
       photo('sunday-02', 'Close portrait of a smiling masquerader wearing a blue beaded headpiece', 'DhObJ34oNCw', 1080),
     ],
   },
