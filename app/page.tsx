@@ -1,83 +1,68 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight, Play } from 'lucide-react';
-import { albums, films, heroPhoto, reels } from '@/content/media';
-import { AlbumCard, ContactFinale, ExternalSource, Kicker, StillImage } from '@/components/presentation';
-import { CinematicMotion } from '@/components/cinematic-motion';
-import { Viewfinder } from '@/components/gallery';
-import { FilmPlayer } from '@/components/film';
-import { EditingTimeline, type Moment } from '@/components/editing-timeline';
-import { BehindLens, LensStory } from '@/components/story';
+import { ArrowDown, ArrowUpRight, CalendarDays } from 'lucide-react';
+import { albums, reels } from '@/content/media';
+import { chapters, eventBulletins, frames } from '@/content/editorial';
+import { AlbumCard, ContactFinale, ExternalSource, StillImage } from '@/components/presentation';
+import { Entrance } from '@/components/entrance';
+import { CoverPrints } from '@/components/cover-prints';
+import { Exhibition } from '@/components/exhibition';
+import { BehindFrame } from '@/components/behind-frame';
+import { PhotoMontage, ScreeningRoom } from '@/components/screening-room';
 
 export default function Home() {
-  const featuredReel = reels[0];
-  const frames = [albums[1].photos[3], albums[0].photos[1], albums[2].photos[0]];
-  const moments: readonly Moment[] = [
-    { title: 'Carnival Sunday', context: 'Tobago / Photograph', detail: 'Beadwork and colour set the scene. The close portrait keeps the detail in view.', still: albums[0].photos[1] },
-    { title: 'Beach to Beach', context: 'Tobago / Photograph', detail: 'An orange fan cuts across the crowd in this frame from the Monday wear parade.', still: albums[1].photos[3] },
-    { title: 'Pavement Lime', context: 'Tobago / Reel cover', detail: 'A packed crowd at Next 99.1 FM’s Carnival lime. Open the source to watch the original reel.', still: featuredReel.poster, film: featuredReel.file },
-    { title: 'City Week J’ouvert', context: 'San Fernando / Photograph', detail: 'A street portrait takes us from Tobago Carnival to City Week in San Fernando.', still: albums[3].photos[0] },
+  const prints = [
+    { still: albums[3].photos[0], href: '/albums/san-fernando-city-week', caption: 'City Week J’ouvert' },
+    { still: albums[1].photos[3], href: '/albums/beach-to-beach', caption: 'Beach to Beach, Tobago' },
+    { still: albums[0].photos[0], href: '/albums/carnival-sunday', caption: 'Carnival Sunday' },
   ];
-  return <CinematicMotion>
-    <section className="hero" aria-labelledby="home-title">
-      <div className="hero-media" data-focus-opening>
-        <StillImage still={heroPhoto} sizes="(max-width: 650px) 100vw, 61vw" preload />
-        {films.hero && <FilmPlayer film={films.hero} title="Toco Strong Media 868 hero montage" background />}
-      </div>
-      <div className="hero-shade" />
-      <div className="hero-focus" data-focus-reticle aria-hidden="true"><i /><i /><i /><i /></div>
-      <div className="site-shell hero-inner">
-        <div className="hero-copy">
-          <div data-hero-copy><Kicker>Photography & videography / Trinidad & Tobago</Kicker></div>
-          <h1 id="home-title"><span><span data-title-line>TOCO STRONG</span></span><span><span data-title-line>MEDIA 868<em>.</em></span></span></h1>
-          <p className="hero-line" data-hero-copy>Capturing the moments that matter.</p>
-          <div className="action-row" data-hero-copy>
-            <Link href="/work" className="button button-accent">Explore our work <ArrowUpRight size={19} /></Link>
-            <Link href="/inquire" className="button button-ghost">Book a shoot <ArrowRight size={17} /></Link>
+  const day = new Intl.DateTimeFormat('en-TT', { dateStyle: 'medium', timeZone: 'UTC' });
+
+  return <>
+    <Entrance frames={[albums[2].photos[2], albums[1].photos[2], reels[0].poster]} />
+    <section className="editorial-cover" aria-labelledby="home-title">
+      <div className="shell">
+        <div className="cover-mast"><span>Trinidad & Tobago</span><span>Photography & videography</span></div>
+        <h1 id="home-title" tabIndex={-1}><span>The road</span> <em>lives on.</em></h1>
+        <CoverPrints prints={prints} />
+        <div className="cover-bottom">
+          <p>From mas on the road to the crowd at the lime. Event photography and videography across Trinidad & Tobago.</p>
+          <div className="action-row">
+            <a href="#coverage" className="button button-accent">Explore the coverage <ArrowDown size={17} /></a>
+            <Link href="/inquire" className="button button-ghost">Book media coverage <ArrowUpRight size={17} /></Link>
           </div>
-        </div>
-        <div className="hero-bottom">
-          <a href="#featured" className="scroll-cue"><ArrowDown size={18} /> Scroll to explore</a>
-          <ExternalSource href={heroPhoto.source}>Carnival Sunday · Tobago / {heroPhoto.publisher}</ExternalSource>
         </div>
       </div>
     </section>
-    <section id="featured" className="site-shell featured section-space" aria-labelledby="featured-title">
-      <div className="section-heading">
-        <div><Kicker>Featured reel</Kicker><h2 id="featured-title">Feel the <em>energy.</em></h2></div>
-        <Link className="text-link" href="/videos">Explore videos <ArrowUpRight size={18} /></Link>
-      </div>
-      {films.showreel ? <div className="showreel-player" data-expand><FilmPlayer film={films.showreel} title="Toco Strong Media showreel" /></div>
-        : <div className="reel-feature" data-expand>
-          <div className="reel-feature-image"><StillImage still={featuredReel.poster} sizes="(max-width: 650px) 92vw, 69vw" /></div>
-          <div className="reel-feature-copy">
-            <p className="eyebrow">Tobago Carnival / Live events</p><h3>{featuredReel.title}</h3>
-            <p>{featuredReel.description}</p>
-            <ExternalSource href={featuredReel.poster.source} button><Play size={16} aria-hidden="true" /> Watch on Instagram</ExternalSource>
-          </div>
-        </div>}
-    </section>
-    <section className="selected-work section-space" aria-labelledby="albums-title"><div className="site-shell">
-      <div className="section-heading">
-        <div><Kicker>Photography</Kicker><h2 id="albums-title">Selected <em>albums.</em></h2></div>
-        <Link className="text-link" href="/albums">Browse all albums <ArrowUpRight size={18} /></Link>
-      </div>
-      <div className="album-grid editorial"><AlbumCard album={albums[1]} /><AlbumCard album={albums[2]} /></div>
+    <Exhibition chapters={chapters} />
+    <section className="home-contact-sheet" aria-labelledby="home-albums"><div className="shell">
+      <header className="spread-heading"><div><p className="eyebrow">The photo archive</p><h2 id="home-albums">Were you <em>there?</em></h2></div>
+        <Link className="button button-ghost" href="/albums">Browse all albums <ArrowUpRight size={18} /></Link></header>
+      <div className="contact-sheet home-sheet"><AlbumCard album={albums[3]} /><AlbumCard album={albums[2]} /><AlbumCard album={albums[1]} /></div>
     </div></section>
-    <LensStory />
-    <section className="site-shell section-space" aria-labelledby="timeline-title">
-      <div className="section-heading"><div><Kicker>Interactive edit</Kicker><h2 id="timeline-title">The cutting <em>room.</em></h2></div>
-        <p className="timeline-instruction">Scrub the timeline or select a frame. Each moment links to its source.</p></div>
-      <EditingTimeline moments={moments} />
-    </section>
-    <section className="site-shell viewfinder-section section-space" aria-labelledby="viewfinder-title">
-      <div className="finder-intro">
-        <Kicker>A closer look</Kicker><h2 id="viewfinder-title">The <em>viewfinder.</em></h2>
-        <p>Move through three Carnival photographs. Zoom in to explore the details and drag to reframe the image.</p>
-        <Link className="text-link" href="/albums">Open the photo albums <ArrowUpRight size={18} /></Link>
+    <section className="event-feature" aria-labelledby="featured-event-title">
+      <div className="shell event-feature-shell">
+        <div className="event-portrait"><StillImage still={albums[1].photos[0]} sizes="(max-width: 750px) 88vw, 47vw" />
+          <ExternalSource href={albums[1].photos[0].source}>{albums[1].photos[0].publisher}</ExternalSource></div>
+        <div className="event-copy"><p className="eyebrow">Featured event / Tobago Carnival 2026</p>
+          <h2 id="featured-event-title">Beach<br /> <em>to Beach.</em></h2>
+          <p className="event-location"><CalendarDays size={18} aria-hidden="true" /> 2 November 2026 · Store Bay to Pigeon Point</p>
+          <p>Monday wear took over Tobago’s coast. Follow the procession in five photographs from two Instagram carousels.</p>
+          <div className="action-row"><Link href="/albums/beach-to-beach" className="button button-accent">Open the photo album <ArrowUpRight size={18} /></Link>
+            <ExternalSource href="https://www.welcometobago.com/event/monday-wear-parade-beach-to-beach/">Event listing</ExternalSource></div>
+        </div>
       </div>
-      <Viewfinder photos={frames} />
     </section>
-    <BehindLens />
+    <ScreeningRoom reels={reels.slice(0, 4)} compact />
+    <div className="montage-bar"><div className="shell"><span>Photographs from Carnival and J’ouvert</span>
+      <PhotoMontage frames={frames.map(({ still }) => still)} /></div></div>
+    <BehindFrame />
+    <section className="events-bulletin shell" aria-labelledby="from-feed">
+      <div><p className="eyebrow">Event promotions shared on Instagram</p><h2 id="from-feed">From the <em>feed.</em></h2></div>
+      <ul>{eventBulletins.map((event) => <li key={event.href}><div>
+        <time dateTime={event.date}>{day.format(new Date(event.date))}</time><h3>{event.title}</h3><p>{event.location}</p>
+      </div><div><Link href={event.href} className="text-link">Promotion <ArrowUpRight size={16} /></Link>
+        <ExternalSource href={event.listing}>Promoter listing</ExternalSource></div></li>)}</ul>
+    </section>
     <ContactFinale />
-  </CinematicMotion>;
+  </>;
 }
