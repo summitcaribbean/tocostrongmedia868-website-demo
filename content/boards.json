@@ -1,0 +1,236 @@
+{
+  "hero": [
+    {
+      "text": "The road",
+      "width": 118,
+      "size": 16.422
+    },
+    {
+      "text": "don’t wait.",
+      "width": 78,
+      "size": 20.32
+    }
+  ],
+  "jouvert": [
+    {
+      "text": "J’ouvert",
+      "width": 92,
+      "size": 21.603
+    }
+  ],
+  "road": [
+    {
+      "text": "The",
+      "width": 150,
+      "size": 31.874
+    },
+    {
+      "text": "road",
+      "width": 96,
+      "size": 36.865
+    }
+  ],
+  "lime": [
+    {
+      "text": "The",
+      "width": 150,
+      "size": 31.874
+    },
+    {
+      "text": "lime",
+      "width": 88,
+      "size": 46.732
+    }
+  ],
+  "boat": [
+    {
+      "text": "The",
+      "width": 150,
+      "size": 31.874
+    },
+    {
+      "text": "boat",
+      "width": 100,
+      "size": 36.812
+    }
+  ],
+  "frame": [
+    {
+      "text": "Pull a frame",
+      "width": 104,
+      "size": 13.047
+    }
+  ],
+  "reels": [
+    {
+      "text": "The reel wall",
+      "width": 124,
+      "size": 10.136
+    }
+  ],
+  "find": [
+    {
+      "text": "Find your",
+      "width": 128,
+      "size": 13.822
+    },
+    {
+      "text": "event",
+      "width": 112,
+      "size": 25.745
+    }
+  ],
+  "camera": [
+    {
+      "text": "Put a camera",
+      "width": 92,
+      "size": 14.064
+    },
+    {
+      "text": "on it",
+      "width": 150,
+      "size": 22.988
+    }
+  ],
+  "middle": [
+    {
+      "text": "Right in the",
+      "width": 100,
+      "size": 14.679
+    },
+    {
+      "text": "middle of it",
+      "width": 76,
+      "size": 20.227
+    }
+  ],
+  "date": [
+    {
+      "text": "Got a date?",
+      "width": 110,
+      "size": 13.661
+    }
+  ],
+  "missing": [
+    {
+      "text": "Out of frame",
+      "width": 100,
+      "size": 13.364
+    }
+  ],
+  "toco": [
+    {
+      "text": "Toco Strong",
+      "width": 126,
+      "size": 10.5
+    },
+    {
+      "text": "Media 868",
+      "width": 150,
+      "size": 11.892
+    }
+  ],
+  "toco-line": [
+    {
+      "text": "Toco Strong Media 868",
+      "width": 120,
+      "size": 6.22
+    }
+  ],
+  "carnival-sunday": [
+    {
+      "text": "Carnival",
+      "width": 86,
+      "size": 22.467
+    },
+    {
+      "text": "Sunday",
+      "width": 132,
+      "size": 17.361
+    }
+  ],
+  "beach-to-beach": [
+    {
+      "text": "Beach to",
+      "width": 140,
+      "size": 13.596
+    },
+    {
+      "text": "Beach",
+      "width": 88,
+      "size": 33.267
+    }
+  ],
+  "wicked-jab": [
+    {
+      "text": "Wicked",
+      "width": 110,
+      "size": 22.116
+    },
+    {
+      "text": "Jab",
+      "width": 150,
+      "size": 31.062
+    }
+  ],
+  "san-fernando-city-week": [
+    {
+      "text": "San Fernando",
+      "width": 84,
+      "size": 14.588
+    },
+    {
+      "text": "City Week",
+      "width": 130,
+      "size": 13.438
+    }
+  ],
+  "pavement-lime": [
+    {
+      "text": "Pavement",
+      "width": 90,
+      "size": 19.636
+    },
+    {
+      "text": "Lime",
+      "width": 132,
+      "size": 30.826
+    }
+  ],
+  "awol": [
+    {
+      "text": "AWOL",
+      "width": 90,
+      "size": 36.983
+    },
+    {
+      "text": "Tobago",
+      "width": 140,
+      "size": 16.365
+    }
+  ],
+  "glow-edition": [
+    {
+      "text": "Glow",
+      "width": 118,
+      "size": 27.602
+    },
+    {
+      "text": "Edition",
+      "width": 110,
+      "size": 21.455
+    }
+  ],
+  "trini-soca-cruise": [
+    {
+      "text": "Trini Soca",
+      "width": 104,
+      "size": 16.008
+    },
+    {
+      "text": "Cruise",
+      "width": 122,
+      "size": 21.356
+    }
+  ]
+}

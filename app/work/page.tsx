@@ -1,15 +1,8 @@
 import type { Metadata } from 'next';
-import { albums, reels } from '@/content/media';
-import { Archive } from '@/components/archive';
-import { ContactFinale } from '@/components/presentation';
+import { CoveragePage } from '@/components/coverage-page';
 
-export const metadata: Metadata = { title: 'Archive', description: 'Search and filter photo albums and reels by event, category or year.' };
+export const metadata: Metadata = { title: 'Coverage', description: 'Find Carnival, J’ouvert, live event and cruise coverage from Trinidad and Tobago by event, place or year.' };
 
 export default function Work() {
-  return <div className="work-page">
-    <header className="page-intro shell"><p className="eyebrow">Albums and reels</p><h1>The <em>archive.</em></h1>
-      <p className="intro-text">Look up an event by name, or browse the feed by coverage, format and year.</p></header>
-    <Archive albums={albums} reels={reels} />
-    <ContactFinale />
-  </div>;
+  return <CoveragePage lead="Every event in one place, with its photographs and its reel side by side. Search for the one you were at." />;
 }

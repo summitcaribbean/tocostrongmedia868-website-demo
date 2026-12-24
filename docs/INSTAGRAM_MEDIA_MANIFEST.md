@@ -8,7 +8,7 @@ All photographs and posters are local WebP exports of the displayed Instagram as
 
 Paths below are relative to `public/media/photography/`. Images have a 3:4 aspect ratio. Each local file is the optimised filename.
 
-| File | Description | Section | Resolution | Publisher / source |
+| File | Description | Original section | Resolution | Publisher / source |
 | --- | --- | --- | --- | --- |
 | `sunday-01.webp` | Costumed masquerader in blue beadwork | Hero, Carnival Sunday cover | 1080 × 1440 | [@trinitube868](https://www.instagram.com/trinitube868/p/DhObJ34oNCw/) |
 | `sunday-02.webp` | Close portrait with blue headpiece | Gallery, About, timeline, viewfinder | 1080 × 1440 | [@trinitube868](https://www.instagram.com/trinitube868/p/DhObJ34oNCw/) |
@@ -37,8 +37,19 @@ Paths below are relative to `public/media/posters/`. All are 720 × 1280, 9:16. 
 | `glow-edition.webp` | Cruise promotion / guest in violet light | [@tocostrongmedia868](https://www.instagram.com/tocostrongmedia868/reel/DhSqVEBqB0o/) |
 | `trini-soca-cruise.webp` | Cruise promotion / guest in red sunglasses | [@tocostrongmedia868](https://www.instagram.com/tocostrongmedia868/reel/DhSoBgWqgEF/) |
 
+## Derived files
+
+Made by `scripts/prepare-media.mjs` from the approved files above. No new Instagram media was obtained for the cinematic overhaul, because the profile requires a login.
+
+| File | Made from |
+| --- | --- |
+| `branding/badge.webp`, `branding/badge-96.png` | The studio badge cropped from `posters/glow-edition.webp`, enlarged. Not redrawn. The watermark on the cover itself is untouched. |
+| `treated/*-blue.webp`, `treated/*-violet.webp` | Duotone versions of eight approved images for the hero blades. |
+| `branding/social.webp` | A capture of the hero for link previews. |
+| `content/previews.json` | 14-pixel loading previews. |
+
 ## Missing media and permissions
 
 - **Playable video exports acquired: 0.** Request authorised originals for Pavement Lime, Carnival Sunday, Wicked Jab and an approved stage or crowd sequence. AWOL or cruise material should be used as locally hosted footage only if the rights holder and footage credits are established.
 - Ask for music-free masters or original files supplied through a connected library with permission for web use and editing. Request a short horizontal showreel, a mobile crop, and captions when there is meaningful dialogue. A silent output can be built from authorised footage. Do not reconstruct missing portions.
-- Confirm the studio’s logo, colour values, original productions and any project-specific credits before a public launch. `branding/icon.svg` is a concept aperture mark. `branding/social.webp` is an original title treatment using the credited City Week, Beach to Beach and Carnival Sunday photographs.
+- Confirm the studio’s logo, colour values, original productions and any project-specific credits before a public launch. The earlier concept icon has been replaced by the studio's own badge.

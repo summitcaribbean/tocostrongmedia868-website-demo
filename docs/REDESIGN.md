@@ -1,28 +1,42 @@
-# Toco Strong Media 868 redesign
+# Toco Strong Media 868: cinematic overhaul
 
-## Creative benchmark
+Branch `redesign/cinematic-overhaul`. Replaces the pastel scrapbook design on `main`, which stays intact in Git history.
 
-The Clubhouse demo was opened in Chromium with audiovisual requests blocked. The review covered the click-to-enter scene, typographic treatment, home scroll, differentiated event panels, navigation, and gallery lightbox. Its intentional changes in atmosphere and the attention given to individual events informed the quality bar. Toco Strong uses its own aperture treatment, pale editorial contact sheets, differently composed scroll chapters, and photo-led screening room. It uses no Clubhouse branding, assets or event data. [The Clubhouse reference](https://demo-clubhousett.vercel.app/)
+## The idea
 
-## Visual and interaction system
+The studio's own badge is a camera aperture: a blue ring, blue and violet blades, gold lettering on black. Earlier versions recorded the logo as unavailable. It appears in the corner of the studio's published AWOL and Glow Edition covers. The whole site now opens, closes and frames things the way that badge does.
 
-- Instrument Serif and Bricolage Grotesque establish the editorial voice. Manrope keeps navigation and body copy legible. The neutral paper and ink anchor lagoon, clay and plum tones drawn from the event imagery.
-- The first home visit opens a silent aperture with three authorised stills. Enter, Skip and Escape are available. Session storage prevents repeats. Reduced motion shows a still and removes the aperture movement.
-- The cover combines three photo prints with independent pointer depth on fine-pointer devices. The exhibition uses ScrollTrigger on a short sticky track with chapter buttons and horizontal swipe. Reduced motion keeps direct chapter selection in a normal layout.
-- The Albums contact sheet filters event names and categories. Chromium’s View Transition API connects an album print to the detail cover when supported. The gallery uses a fullscreen-style modal with keyboard and swipe navigation.
-- The screening room rearranges the reel covers around the selected publication. Its playable media is the original Instagram link. A separate silent photo montage shows stills and accepts manual frame selection.
-- Behind the Frame combines editorial cuts, real captions, photo zoom, panning and guides. The services panel changes its photo and copy with the selected coverage and carries that choice into the enquiry draft.
+## System
 
-## Sources and media limits
+| Part | Decision |
+| --- | --- |
+| Colour | Black, ring blue `#35b6ec`, blade violet `#7868ae`, lettering gold `#ffd034`, off-white. Sampled from the badge. Each event adds one flat colour from its own photographs. |
+| Type | Anybody, a variable-width face close to the badge's lettering. Every headline line stretches to fill its board, like a painted fete sign. Schibsted Grotesk for reading. |
+| Shape | One angle, the edge of an iris blade, on panels, buttons and picture edges. No rounded cards. |
+| Rhythm | Black for media, one light room for the contact sheet, flat event colour for features, gold for the closing call. |
 
-Direct live Instagram access was unavailable during this revision. The existing approved asset inventory and recorded Instagram evidence were used. No new audiovisual material was obtained. The exterior event listings below independently corroborate event date and location. Promoter listings remain separate from the business’s coverage enquiries.
+`content/boards.source.json` holds headline lines and letter widths. `scripts/fit-type.mjs` measures them and writes `content/boards.json`, so headlines fit at every width with no layout shift. Run it after changing a headline.
 
-- 2 November 2026, Beach to Beach Monday Wear Parade, Store Bay to Pigeon Point. [Tobago Carnival event calendar](https://www.welcometobago.com/event/monday-wear-parade-beach-to-beach/)
-- 23 January 2027, Trini Soca Cruise, Harbour Master in Cocorite. [Promoter listing through Island E-Tickets](https://islandetickets.com/event/Trini-Soca-Cruise-2027)
-- 2 February 2027, Booze & Bacchanal Glow Edition, Harbour Master in Port of Spain. [Carnival Plug listing](https://www.eventbrite.com/e/boozebacchanal-trinidad-carnival-tickets-2006803872404)
+## Three signature experiences
 
-Authorised, music-free video masters would enable hosted footage and captions. Final brand assets, usage approvals and credits still need the owner’s sign-off before launch. [Business research](BUSINESS_RESEARCH.md) · [Instagram media manifest](INSTAGRAM_MEDIA_MANIFEST.md)
+1. **The lens.** A three.js lens built from turned profiles, with a working eight-blade iris and coated glass. It turns to face the visitor, shows the badge, pulls focus on a photograph and flies through into the hero. About four seconds, silent, skippable by button, click, Enter or Escape, once per tab session (`toco-lens`). Three.js loads only when the opening plays. If WebGL is missing the page simply opens.
+2. **J'ouvert to the last boat.** One continuous zoom through four scenes. Each scene waits as a small picture inside the one before it and grows until it fills the screen. Two screens of scrolling in total.
+3. **Pull a frame.** A contact sheet of all 13 photographs. Choosing one rearranges the sheet into that event's finished spread, with a link to the gallery.
 
-## Visual QA
+The hero is the badge made from photographs: eight duotone blades around a full-colour opening that closes and reopens on a new event.
 
-Run `bun run build`, then `bun run test`. With `CAPTURE_DEMO=1`, the test suite exports the entrance, desktop and phone covers, scroll chapter, featured event, photo contact sheet, screening room, frame selector and booking screenshots to `Toco Strong redesign/` beside the repository.
+## Structure
+
+- Albums, Videos and Archive are now one event-based Coverage page with format, kind, year, place and search. `/work`, `/albums` and `/videos` still work. `/albums` opens with Photography selected.
+- `content/events.ts` joins each event's album and reel. `content/media.ts` remains the source for files and credits, now with a focal point per image for every crop.
+- The six reel pages share one reel wall. Each address opens its own reel.
+- The viewfinder widget, repeated album strips and duplicate archive grids are gone.
+- Page changes open through an iris. A chosen event photograph travels into its page. Browsers without View Transitions change page normally.
+
+## Reduced motion
+
+No opening, no pinning, no autoplay. The story becomes four full-height features and the hero sits at rest.
+
+## Reference
+
+The Clubhouse demo was reviewed in a browser on 24 December 2026: entrance, homepage, event page. Its strength is giving each event its own world. This site answers that with flat event colour, its own type and its own transitions. Nothing is copied. [The Clubhouse](https://demo-clubhousett.vercel.app/)

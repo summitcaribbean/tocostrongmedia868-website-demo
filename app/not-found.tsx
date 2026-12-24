@@ -1,8 +1,8 @@
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import { PageIntro } from '@/components/presentation';
+import { Board } from '@/components/board';
+import { ButtonLink } from '@/components/ui';
 
 export default function NotFound() {
-  return <><PageIntro label="404" title="Page missing" description="This page could not be found." />
-    <div className="site-shell section-bottom"><Link href="/" className="button button-accent">Back home <ArrowUpRight size={17} /></Link></div></>;
+  return <section className="missing wrap"><Board name="missing" as="h1" />
+    <p>That page isn’t here. The event may have moved, so try the full coverage list.</p>
+    <div className="row"><ButtonLink href="/work">See all coverage</ButtonLink><ButtonLink tone="line" href="/">Go home</ButtonLink></div></section>;
 }

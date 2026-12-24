@@ -1,100 +1,121 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Copy, MessageCircle } from 'lucide-react';
-import { useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, Copy } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { instagram } from '@/content/media';
+import { services, type ServiceId } from '@/content/services';
+import { Picture } from './picture';
+import { Button, External } from './ui';
 
-const services = [
-  ['photography', 'Photography'], ['videography', 'Videography'], ['both', 'Photography and videography'],
-];
-const projectTypes = ['Carnival or J’ouvert', 'Live event or fete', 'Brand or promoter collaboration', 'Private event', 'Other project'];
-
-type Fields = {
-  service: string; type: string; project: string; date: string; location: string; duration: string;
-  name: string; email: string; phone: string; details: string; budget: string;
+const kinds = ['Carnival or J’ouvert', 'Fete, cruise or live event', 'Brand or promoter collaboration', 'Private event', 'Something else'];
+const steps = ['What are we covering?', 'Tell us about the event', 'How do we reach you?'];
+const labels = { service: 'Service', kind: 'Kind of event', project: 'Event name', date: 'Date', location: 'Location', duration: 'Hours of coverage',
+  details: 'What to capture', budget: 'Budget', name: 'Name', email: 'Email', phone: 'Phone or WhatsApp' };
+type Key = keyof typeof labels;
+const perStep: Key[][] = [['service', 'kind'], ['project', 'date', 'location', 'duration', 'details', 'budget'], ['name', 'email', 'phone']];
+const problems: Partial<Record<Key, string>> = {
+  service: 'Choose photography, videography or both.', kind: 'Choose the kind of event.', project: 'Give the event a name, even a working one.',
+  location: 'Add a venue, town or route.', details: 'Add a line about what the camera should catch.', name: 'Add your name.', email: 'Add an email address like name@example.com.',
 };
 
-export function Inquiry({ initialService, partnership }: { initialService: string; partnership: boolean }) {
-  const [fields, setFields] = useState<Fields>({
-    service: initialService, type: partnership ? projectTypes[2] : '', project: '', date: '', location: '', duration: '',
-    name: '', email: '', phone: '', details: '', budget: '',
-  });
-  const [review, setReview] = useState(false);
-  const [copied, setCopied] = useState('');
+export function Inquiry({ service, collaboration }: { service: ServiceId | ''; collaboration: boolean }) {
+  const [step, setStep] = useState(0);
+  const [done, setDone] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
+  const [values, setValues] = useState<Record<Key, string>>({ service, kind: collaboration ? kinds[2] : '', project: '', date: '', location: '', duration: '',
+    details: '', budget: '', name: '', email: '', phone: '' });
   const heading = useRef<HTMLHeadingElement>(null);
-  const firstField = useRef<HTMLSelectElement>(null);
-  const field = (key: keyof Fields) => ({
-    name: key, value: fields[key],
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-      setFields((current) => ({ ...current, [key]: event.target.value })),
-  });
+  const form = useRef<HTMLFormElement>(null);
+  const moved = useRef(false);
 
-  const rows: [string, string][] = [
-    ['Service', services.find(([value]) => value === fields.service)?.[1] ?? ''], ['Project type', fields.type],
-    ['Project name', fields.project], ['Preferred date', fields.date], ['Location', fields.location],
-    ['Estimated duration', fields.duration], ['Name', fields.name], ['Email', fields.email],
-    ['Phone or WhatsApp', fields.phone], ['Details', fields.details], ['Budget', fields.budget],
-  ];
-  const filledRows = rows.filter(([, value]) => value.trim().length);
-  const summary = ['Hi Toco Strong Media, I’d like to enquire about a shoot.', '',
-    ...filledRows.map(([label, value]) => label + ': ' + value.trim())].join('\n');
+  useEffect(() => {
+    if (!moved.current) return;
+    heading.current?.focus({ preventScroll: true });
+    const top = heading.current?.closest('.booking')?.getBoundingClientRect().top ?? 0;
+    if (top < 0) scrollBy({ top: top - 90 });
+  }, [step, done]);
 
-  function reviewProject(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setReview(true);
-    setCopied('');
-    requestAnimationFrame(() => heading.current?.focus());
-  }
+  const set = (key: Key, value: string) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+  };
+  const show = (key: Key) => key === 'service' ? services.find(({ id }) => id === values.service)?.title ?? '' :
+    key === 'date' && values.date ? new Intl.DateTimeFormat('en-TT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(values.date)) : values[key].trim();
+  const filled = (Object.keys(labels) as Key[]).filter((key) => show(key));
+  const draft = ['Hi Toco Strong Media, I’d like to ask about coverage.', '', ...filled.map((key) => labels[key] + ': ' + show(key))].join('\n');
 
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(summary);
-      setCopied('Enquiry draft copied.');
-    } catch {
-      setCopied('Copy the draft from the text box below.');
+  function check(index: number) {
+    const found: Partial<Record<Key, string>> = {};
+    for (const key of perStep[index]) {
+      const missing = !values[key].trim() || (key === 'email' && !/^\S+@\S+\.\S+$/.test(values.email.trim()));
+      if (problems[key] && missing) found[key] = problems[key];
     }
+    setErrors(found);
+    const first = perStep[index].find((key) => found[key]);
+    if (first) requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[name="' + first + '"]')?.focus());
+    return !first;
+  }
+  function go(target: number) { moved.current = true; setDone(false); setNotice(''); setStep(target); }
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!check(step)) return;
+    moved.current = true;
+    if (step < 2) setStep(step + 1); else setDone(true);
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(draft); setNotice('Draft copied. Paste it into a message to Toco Strong Media.'); }
+    catch { setNotice('Your browser blocked copying. Select the text below and copy it.'); }
   }
 
-  if (review) return <section className="inquiry-panel">
-    <p className="eyebrow">Step 2 of 2</p><h2 ref={heading} tabIndex={-1}>Review your enquiry</h2>
-    <p>This demo prepares a draft. It sends no information and makes no reservation.</p>
-    <dl className="review-grid">{filledRows.map(([label, value]) =>
-      <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <div className="action-row">
-      <button type="button" className="button button-accent" onClick={copy}><Copy size={17} /> Copy enquiry draft</button>
-      <a href={instagram} target="_blank" rel="noreferrer" className="button button-ghost"><MessageCircle size={16} /> Open Instagram
-        <span className="sr-only"> (opens a new tab)</span></a>
-      <button type="button" className="text-link" onClick={() => { setReview(false); requestAnimationFrame(() => firstField.current?.focus()); }}>
-        <ArrowLeft size={16} /> Edit details</button>
-    </div>
-    <p className="form-status" role="status">{copied}</p>
-    {copied.startsWith('Copy the') && <label className="form-field">Enquiry draft<textarea readOnly value={summary} rows={7} /></label>}
-  </section>;
+  const props = (key: Key) => ({ name: key, id: 'field-' + key, value: values[key], 'aria-invalid': !!errors[key], 'aria-describedby': errors[key] ? 'error-' + key : undefined,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, event.target.value) });
+  const problem = (key: Key) => errors[key] && <span className="field-error" id={'error-' + key}>{errors[key]}</span>;
+  const optional = <small>optional</small>;
 
-  return <form className="inquiry-panel" onSubmit={reviewProject}>
-    <p className="eyebrow">Step 1 of 2</p><h2>Tell us about the shoot</h2>
-    <p>Start with what you know. You can review the draft before copying it.</p>
-    <div className="form-grid">
-      <label className="form-field">Media service<select ref={firstField} required {...field('service')}>
-        <option value="">Choose a service</option>{services.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select></label>
-      <label className="form-field">Project type<select required {...field('type')}>
-        <option value="">Choose a project type</option>{projectTypes.map((type) => <option key={type}>{type}</option>)}
-      </select></label>
-      <label className="form-field">Event or project name<input required maxLength={120} {...field('project')} /></label>
-      <label className="form-field">Preferred date <span>(optional)</span><input type="date" {...field('date')} /></label>
-      <label className="form-field">Location<input required maxLength={160} {...field('location')} /></label>
-      <label className="form-field">Estimated duration <span>(optional)</span><input maxLength={80} {...field('duration')} /></label>
-      <label className="form-field">Your name<input autoComplete="name" required maxLength={100} {...field('name')} /></label>
-      <label className="form-field">Email<input type="email" autoComplete="email" required maxLength={160} {...field('email')} /></label>
-      <label className="form-field">Phone or WhatsApp <span>(optional)</span><input type="tel" autoComplete="tel" maxLength={45} {...field('phone')} /></label>
-      <label className="form-field">Budget range <span>(optional)</span><input maxLength={80} {...field('budget')} /></label>
-      <label className="form-field form-wide">{fields.type === projectTypes[2] ? 'What should the content do for your event or brand?' :
-        fields.service === 'photography' ? 'Which people and moments should we photograph?' :
-        fields.service === 'videography' ? 'What should the film capture?' : 'What should the coverage capture?'}
-        <textarea rows={4} maxLength={1600} required {...field('details')} />
-      </label>
-    </div>
-    <div className="action-row"><button type="submit" className="button button-accent">Review enquiry <ArrowRight size={18} /></button></div>
-  </form>;
+  return <div className="booking">
+    <ol className="booking-steps" aria-label="Progress">{steps.map((title, index) => <li key={title} data-state={done || index < step ? 'done' : index === step ? 'now' : 'next'}
+      aria-current={!done && index === step ? 'step' : undefined}>
+      <button type="button" disabled={!done && index >= step} onClick={() => go(index)}><span className="sr-only">Step {index + 1}: </span>{['Service', 'Event', 'Contact'][index]}</button></li>)}</ol>
+    {done ? <section className="booking-panel" aria-labelledby="draft-title">
+      <h2 ref={heading} tabIndex={-1} id="draft-title" className="face">Your draft is prepared</h2>
+      <p>Nothing has been sent and no date is held. This is a demonstration, so copy the draft and message it to the studio yourself.</p>
+      <pre className="booking-draft" tabIndex={0} aria-label="Enquiry draft">{draft}</pre>
+      <div className="row"><Button onClick={copy}><Copy size={18} /> Copy the draft</Button><External href={instagram} tone="line">Open Instagram</External>
+        <button type="button" className="text-link" onClick={() => go(1)}><ArrowLeft size={17} /> Edit the details</button></div>
+      <p role="status" className="booking-notice">{notice}</p>
+    </section> :
+    <form ref={form} className="booking-panel" onSubmit={submit} noValidate aria-labelledby="step-title" key={step}>
+      <h2 ref={heading} tabIndex={-1} id="step-title" className="face">{steps[step]}</h2>
+      {step === 0 && <>
+        <fieldset aria-describedby={errors.service ? 'error-service' : undefined}><legend>Service</legend>
+          <div className="choice-pictures">{services.map(({ id, title, still }) => <label key={id}>
+            <input type="radio" name="service" value={id} checked={values.service === id} onChange={() => set('service', id)} />
+            <span><Picture still={still} sizes="(max-width: 899px) 33vw, 18vw" decorative eager /></span><b>{title}</b></label>)}</div>{problem('service')}</fieldset>
+        <fieldset aria-describedby={errors.kind ? 'error-kind' : undefined}><legend>Kind of event</legend>
+          <div className="choice-words">{kinds.map((kind) => <label key={kind}><input type="radio" name="kind" value={kind} checked={values.kind === kind} onChange={() => set('kind', kind)} /><span>{kind}</span></label>)}</div>{problem('kind')}</fieldset>
+      </>}
+      {step === 1 && <div className="fields">
+        <label className="wide">Event name<input maxLength={120} {...props('project')} />{problem('project')}</label>
+        <label>Date {optional}<input type="date" {...props('date')} /></label>
+        <label>Hours of coverage {optional}<input maxLength={80} placeholder="For example, 3pm to 7pm" {...props('duration')} /></label>
+        <label className="wide">Location<input maxLength={160} placeholder="Venue, town or route" {...props('location')} />{problem('location')}</label>
+        <label className="wide">{values.kind === kinds[2] ? 'What should this do for your event or brand?' : 'What should the camera catch?'}
+          <textarea rows={4} maxLength={1600} {...props('details')} />{problem('details')}</label>
+        <label className="wide">Budget {optional}<input maxLength={80} placeholder="A range is fine" {...props('budget')} /></label>
+      </div>}
+      {step === 2 && <>
+        <div className="fields">
+          <label className="wide">Your name<input autoComplete="name" maxLength={100} {...props('name')} />{problem('name')}</label>
+          <label>Email<input type="email" autoComplete="email" maxLength={160} {...props('email')} />{problem('email')}</label>
+          <label>Phone or WhatsApp {optional}<input type="tel" autoComplete="tel" maxLength={45} {...props('phone')} /></label>
+        </div>
+        <div className="booking-review"><h3>Check the details</h3>
+          {[0, 1].map((index) => <dl key={index}>{perStep[index].filter((key) => show(key)).map((key) => <div key={key}><dt>{labels[key]}</dt><dd>{show(key)}</dd></div>)}
+            <button type="button" className="text-link" onClick={() => go(index)}>Edit {index ? 'event' : 'service'}</button></dl>)}</div>
+      </>}
+      <div className="row booking-actions"><Button type="submit">{step === 2 ? 'Prepare the draft' : 'Continue'}</Button>
+        {step > 0 && <button type="button" className="text-link" onClick={() => go(step - 1)}><ArrowLeft size={17} /> Back</button>}</div>
+    </form>}
+  </div>;
 }

@@ -1,69 +1,97 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Aperture, ArrowUpRight, Menu, X } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { eventOf } from '@/content/events';
 import { facebook, instagram, summit } from '@/content/media';
+import { Board } from './board';
+import { Picture } from './picture';
+import { ButtonLink, External } from './ui';
 
 const links = [
-  { href: '/albums', text: 'Albums' }, { href: '/videos', text: 'Videos' },
-  { href: '/work', text: 'Archive' }, { href: '/services', text: 'Services' }, { href: '/about', text: 'About' },
+  { href: '/work', text: 'Coverage', match: ['/work', '/albums'], still: eventOf('beach-to-beach').lead },
+  { href: '/videos', text: 'Reels', match: ['/videos'], still: eventOf('pavement-lime').lead },
+  { href: '/services', text: 'Services', match: ['/services'], still: eventOf('san-fernando-city-week').lead },
+  { href: '/about', text: 'About', match: ['/about'], still: eventOf('wicked-jab').lead },
 ];
 
-function Wordmark() {
-  return <Link className="wordmark" href="/">
-    <Aperture aria-hidden="true" strokeWidth={1.65} />
-    <span>TOCO STRONG{' '}<small>MEDIA 868</small></span><span className="sr-only"> Home</span>
+function Brand() {
+  return <Link className="brand" href="/" aria-label="Toco Strong Media 868, home">
+    <Image src="/media/branding/badge.webp" width={52} height={52} alt="" preload />
+    <span>Toco Strong{' '}<b>Media 868</b></span>
   </Link>;
 }
 
-export function Navigation() {
+export function Header() {
   const pathname = usePathname();
-  const reduce = useReducedMotion();
-  const [openPath, setOpenPath] = useState<string | null>(null);
-  const open = openPath === pathname;
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const [solid, setSolid] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  const close = () => setOpenPath(null);
-  const items = links.map(({ href, text }) => <Link key={href} href={href} onClick={close}
-    aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}>{text}</Link>);
+  const menu = useRef<HTMLDivElement>(null);
+  const open = openAt === pathname;
+  const current = (match: string[]) => match.some((path) => pathname === path || pathname.startsWith(path + '/')) ? 'page' as const : undefined;
 
-  return <header className="site-header" onKeyDown={(event) => {
-    if (event.key === 'Escape' && open) { close(); toggle.current?.focus(); }
+  useEffect(() => {
+    const update = () => setSolid(window.scrollY > 40);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = [document.getElementById('main'), document.querySelector('.site-footer')];
+    outside.forEach((element) => element?.setAttribute('inert', ''));
+    document.documentElement.classList.add('menu-open');
+    // The panel has to be visible before it can take focus.
+    const timer = window.setTimeout(() => menu.current?.querySelector('a')?.focus({ preventScroll: true }), 60);
+    return () => {
+      window.clearTimeout(timer);
+      outside.forEach((element) => element?.removeAttribute('inert'));
+      document.documentElement.classList.remove('menu-open');
+    };
+  }, [open]);
+
+  return <header className={'site-header' + (solid || open ? ' is-solid' : '')} onKeyDown={(event) => {
+    if (event.key === 'Escape' && open) { setOpenAt(null); toggle.current?.focus(); }
   }}>
-    <div className="shell nav-shell"><Wordmark />
-      <nav className="desktop-nav" aria-label="Main navigation">{items}</nav>
-      <nav className="mobile-tabs" aria-label="Mobile portfolio">{items.slice(0, 2)}</nav>
-      <Link className="button nav-book" href="/inquire">Book coverage <ArrowUpRight size={16} /></Link>
-      <button ref={toggle} className="icon-button menu-toggle" type="button" aria-label={open ? 'Close menu' : 'Open menu'}
-        aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpenPath(open ? null : pathname)}>
-        {open ? <X size={22} /> : <Menu size={22} />}
-      </button>
+    <div className="wrap header-row">
+      <Brand />
+      <nav className="header-links" aria-label="Main">{links.map(({ href, text, match }) =>
+        <Link key={href} href={href} aria-current={current(match)}>{text}</Link>)}</nav>
+      <ButtonLink href="/inquire" className="header-book" aria-label="Book coverage">Book<em> coverage</em></ButtonLink>
+      <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="menu"
+        onClick={() => setOpenAt(open ? null : pathname)}><span aria-hidden="true"><i /><i /></span>{open ? 'Close' : 'Menu'}</button>
     </div>
-    <div id="mobile-nav"><AnimatePresence initial={false}>
-      {open && <motion.nav className="mobile-menu" aria-label="Mobile navigation"
-        initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }}
-        exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: reduce ? 0 : .24 }}>
-        {items.slice(2)}<Link href="/inquire" onClick={close}>Book media coverage <ArrowUpRight size={19} /></Link>
-      </motion.nav>}
-    </AnimatePresence></div>
+    <div id="menu" ref={menu} className={'menu' + (open ? ' is-open' : '')} inert={!open}>
+      <nav className="wrap" aria-label="Menu">
+        {links.map(({ href, text, match, still }) => <Link key={href} href={href} aria-current={current(match)} onClick={() => setOpenAt(null)}>
+          <span>{text}</span><i aria-hidden="true"><Picture still={still} sizes="40vw" decorative /></i></Link>)}
+        <Link href="/inquire" className="menu-book" onClick={() => setOpenAt(null)}><span>Book</span></Link>
+      </nav>
+      <div className="wrap menu-foot"><External href={instagram}>Instagram</External><External href={facebook}>Facebook</External></div>
+    </div>
   </header>;
 }
 
 export function Footer() {
-  return <footer className="site-footer"><div className="shell">
-    <div className="footer-main"><Wordmark />
-      <nav className="footer-nav" aria-label="Footer navigation">
-        {links.map(({ href, text }) => <Link key={href} href={href}>{text}</Link>)}
-      </nav>
-      <div className="footer-social">
-        <a href={instagram}>Instagram <ArrowUpRight size={15} /></a>
-        <a href={facebook}>Facebook <ArrowUpRight size={15} /></a>
+  return <footer className="site-footer">
+    <div className="wrap">
+      <div className="footer-grid">
+        <p className="footer-line">Photography and videography across Trinidad &amp; Tobago.</p>
+        <nav aria-label="Footer"><h2>Explore</h2>
+          <Link href="/work">All coverage</Link><Link href="/albums">Photo albums</Link><Link href="/videos">Reels</Link><Link href="/about">About</Link></nav>
+        <div><h2>Work with us</h2><Link href="/services">Services</Link><Link href="/inquire">Book coverage</Link>
+          <Link href="/inquire?project=collaboration">Brands and promoters</Link></div>
+        <div><h2>Find us</h2><External href={instagram}>Instagram</External><External href={facebook}>Facebook</External></div>
+      </div>
+      <Board name="toco" as="p" className="footer-name" />
+      <div className="footer-base">
+        <p>An unofficial website concept, made to show what’s possible.</p>
+        <a href={summit}>Website concept by Summit Marketing Group</a>
       </div>
     </div>
-    <div className="footer-bottom"><span>Unofficial website concept</span>
-      <a href={summit}>Website concept by Summit Marketing Group <ArrowUpRight size={14} /></a>
-    </div>
-  </div></footer>;
+  </footer>;
 }
